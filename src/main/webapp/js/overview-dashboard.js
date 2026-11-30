@@ -929,9 +929,12 @@
       const sorted = locks.slice().sort((a, b) => rankOf(a) - rankOf(b));
       body = '<div class="locks-list">' + sorted.map(l => {
         const cls = lockClass(l);
+        const base = l.status === 'reserved'
+          ? (l.reservedBy ? 'reserved by ' + l.reservedBy : 'reserved')
+          : 'held';
         const status = l.status === 'free' ? 'free' :
-                       cls === 'crit' ? 'held · stale' :
-                       cls === 'warn' ? 'held · long' : 'held';
+                       cls === 'crit' ? base + ' · stale' :
+                       cls === 'warn' ? base + ' · long' : base;
         const dur = l.status === 'free' ? '—' : fmtMsToDuration(l.holdMs);
         return '<div class="lock-row ' + cls + '">' +
           '<div class="lock-name">' + escapeHtml(l.name) + '</div>' +
