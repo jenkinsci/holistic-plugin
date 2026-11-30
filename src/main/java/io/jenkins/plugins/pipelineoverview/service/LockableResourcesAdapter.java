@@ -6,6 +6,7 @@ import net.sf.json.JSONObject;
 import org.jenkins.plugins.lockableresources.LockableResource;
 import org.jenkins.plugins.lockableresources.LockableResourcesManager;
 
+import java.util.Date;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -42,9 +43,15 @@ final class LockableResourcesAdapter {
                     l.put("holdMs", holdMs);
                     l.put("stale", holdMs > lockWarnMs);
                 } else if (reserved) {
+                    long holdMs = 0L;
+                    Date since = r.getReservedTimestamp();
+                    if (since != null) {
+                        holdMs = now - since.getTime();
+                    }
                     l.put("status", "reserved");
-                    l.put("holdMs", 0L);
-                    l.put("stale", false);
+                    l.put("reservedBy", r.getReservedBy());
+                    l.put("holdMs", holdMs);
+                    l.put("stale", holdMs > lockWarnMs);
                 } else {
                     l.put("status", "free");
                     l.put("holdMs", 0L);
